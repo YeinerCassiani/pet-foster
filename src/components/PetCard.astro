@@ -1,0 +1,166 @@
+---
+import type { Pet } from '../data/pets';
+
+interface Props {
+  pet: Pet;
+}
+
+const { pet } = Astro.props;
+---
+
+<div class="pet-card">
+  <div class="image-container">
+    <img src={pet.image} alt={pet.name} loading="lazy" />
+    <span class={`status-badge ${pet.status.toLowerCase()}`}>{pet.status}</span>
+  </div>
+  <div class="content">
+    <div class="header">
+      <h3>{pet.name}</h3>
+      <span class="breed">{pet.breed}</span>
+    </div>
+    <div class="details">
+      <span class="detail-item">
+        <span class="icon">🎂</span> {pet.age}
+      </span>
+      <span class="detail-item">
+        <span class="icon">{pet.gender === 'Masculino' ? '♂️' : '♀️'}</span> {pet.gender}
+      </span>
+    </div>
+    <p class="description">{pet.description}</p>
+    <a href={`/adopt`} class="adopt-btn">Adoptar</a>
+  </div>
+</div>
+
+<style>
+  .pet-card {
+    background: var(--color-secondary);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+
+  .pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+  }
+
+  .image-container {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+  }
+
+  .image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .pet-card:hover .image-container img {
+    transform: scale(1.05);
+  }
+
+  .status-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .status-badge.disponible {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+  }
+
+  .status-badge.adoptado {
+    background: rgba(44, 197, 24, 0.95);
+    color: #ffffffff;
+    border: 1px solid #ffffffff;
+  }
+
+  .status-badge.pendiente {
+    background: rgba(255, 240, 200, 0.95);
+    color: #d97706;
+    border: 1px solid #d97706;
+  }
+
+  .content {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .header {
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--color-text-main);
+  }
+
+  .breed {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .details {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--color-text-main);
+    background: var(--color-bg);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .description {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .adopt-btn {
+    background: var(--color-accent);
+    color: white;
+    text-align: center;
+    padding: 0.8rem;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s;
+    margin-top: auto;
+  }
+
+  .adopt-btn:hover {
+    filter: brightness(1.1);
+  }
+</style>

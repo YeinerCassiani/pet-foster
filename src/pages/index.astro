@@ -1,11 +1,267 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import PetCard from '../components/PetCard.astro';
+import { pets } from '../data/pets';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const featuredPets = pets.slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Pet Foster - Inicio">
+	<section class="hero">
+		<div class="hero-content">
+			<h1>Encuentra el amor incondicional</h1>
+			<p class="hero-text">
+				Miles de mascotas esperan por un hogar amoroso. 
+				<br>No compres, adopta y cambia una vida para siempre.
+			</p>
+			<div class="hero-buttons">
+				<a href="/adopt" class="btn-primary">Adoptar ahora</a>
+				<a href="/publish" class="btn-secondary">Dar en adopción</a>
+			</div>
+		</div>
+		<div class="hero-image">
+            <!-- Using a placeholder image that fits the theme -->
+			<img src="https://png.pngtree.com/png-clipart/20250814/original/pngtree-woman-hugging-happy-dog-and-cat-on-white-background-png-image_21515001.png" alt="Happy dog and owner" />
+		</div>
+	</section>
+
+    <section class="mission">
+        <div class="mission-card">
+            <span class="icon">🏠</span>
+            <h3>Hogares Seguros</h3>
+            <p>Conectamos mascotas con familias responsables.</p>
+        </div>
+        <div class="mission-card">
+            <span class="icon">❤️</span>
+            <h3>Amor Real</h3>
+            <p>Promovemos la adopción consciente y el cuidado animal.</p>
+        </div>
+        <div class="mission-card">
+            <span class="icon">🚫</span>
+            <h3>No a la Compra</h3>
+            <p>Luchamos contra la cría indiscriminada.</p>
+        </div>
+    </section>
+
+	<section class="featured">
+		<div class="section-header">
+			<h2>Amigos buscando hogar</h2>
+			<a href="/adopt" class="view-all">Ver todos &rarr;</a>
+		</div>
+		<div class="pet-grid" id="featuredGrid">
+			{featuredPets.map((pet) => (
+				<PetCard pet={pet} />
+			))}
+		</div>
+	</section>
 </Layout>
+
+<script>
+  import { getPetsFromStorage } from '../utils/petStorage';
+  import type { Pet } from '../data/pets';
+
+  const featuredGrid = document.getElementById('featuredGrid');
+
+  function loadStoredPets() {
+    const storedPets = getPetsFromStorage();
+    
+    // Show only the first 3 stored pets
+    storedPets.slice(0, 3).forEach(pet => {
+      const petCard = createPetCard(pet);
+      featuredGrid?.appendChild(petCard);
+    });
+  }
+
+  function createPetCard(pet: Pet): HTMLElement {
+    const genderIcon = pet.gender === 'Masculino' ? '♂️' : '♀️';
+    
+    const card = document.createElement('div');
+    card.innerHTML = `
+      <div class="pet-card">
+        <div class="image-container">
+          <img src="${pet.image}" alt="${pet.name}" loading="lazy" />
+          <span class="status-badge ${pet.status.toLowerCase()}">${pet.status}</span>
+        </div>
+        <div class="content">
+          <div class="header">
+            <h3>${pet.name}</h3>
+            <span class="breed">${pet.breed}</span>
+          </div>
+          <div class="details">
+            <span class="detail-item">
+              <span class="icon">🎂</span> ${pet.age}
+            </span>
+            <span class="detail-item">
+              <span class="icon">${genderIcon}</span> ${pet.gender}
+            </span>
+          </div>
+          <p class="description">${pet.description}</p>
+          <a href="/adopt" class="adopt-btn">Adoptar</a>
+        </div>
+      </div>
+    `;
+
+    return card;
+  }
+
+  // Load stored pets on page load
+  loadStoredPets();
+</script>
+
+<style>
+	.hero {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4rem;
+		min-height: 70vh;
+        margin-bottom: 4rem;
+	}
+
+	.hero-content {
+		flex: 1;
+	}
+
+	h1 {
+		font-size: 3.5rem;
+		line-height: 1.1;
+		margin-bottom: 1.5rem;
+		color: var(--color-primary-dark);
+        background: linear-gradient(120deg, var(--color-primary-dark), var(--color-primary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+	}
+
+	.hero-text {
+		font-size: 1.25rem;
+		color: var(--color-text-muted);
+		margin-bottom: 2.5rem;
+		line-height: 1.6;
+	}
+
+	.hero-buttons {
+		display: flex;
+		gap: 1rem;
+	}
+
+	.btn-primary, .btn-secondary {
+		padding: 1rem 2rem;
+		border-radius: 100px;
+		text-decoration: none;
+		font-weight: 600;
+		transition: all 0.3s ease;
+	}
+
+	.btn-primary {
+		background: var(--color-accent);
+		color: white;
+		box-shadow: 0 4px 15px rgba(255, 159, 137, 0.4);
+	}
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 159, 137, 0.6);
+    }
+
+	.btn-secondary {
+		background: white;
+		color: var(--color-text-main);
+		border: 1px solid #e2e8f0;
+	}
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+	.hero-image {
+		flex: 1;
+        position: relative;
+	}
+
+	.hero-image img {
+		width: 100%;
+		border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+		box-shadow: var(--shadow-lg);
+        animation: morph 8s ease-in-out infinite;
+	}
+
+    @keyframes morph {
+        0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    }
+
+    .mission {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 6rem;
+    }
+
+    .mission-card {
+        background: var(--glass-bg);
+        padding: 2rem;
+        border-radius: var(--radius-lg);
+        text-align: center;
+        border: 1px solid var(--glass-border);
+        transition: transform 0.3s;
+    }
+
+    .mission-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .mission-card .icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .mission-card h3 {
+        color: var(--color-primary-dark);
+        margin-bottom: 0.5rem;
+    }
+
+	.section-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		margin-bottom: 2rem;
+	}
+
+    .section-header h2 {
+        font-size: 2.5rem;
+        color: var(--color-text-main);
+        margin: 0;
+    }
+
+	.view-all {
+		color: var(--color-primary);
+		text-decoration: none;
+		font-weight: 600;
+        font-size: 1.1rem;
+	}
+
+	.pet-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 2rem;
+	}
+
+    @media (max-width: 768px) {
+        .hero {
+            flex-direction: column;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        .hero-buttons {
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+        }
+    }
+</style>

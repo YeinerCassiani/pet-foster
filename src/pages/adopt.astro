@@ -1,0 +1,268 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PetCard from '../components/PetCard.astro';
+import { pets } from '../data/pets';
+---
+
+<Layout title="Pet Foster - Adopta">
+  <div class="page-header">
+    <h1>Encuentra a tu compañero ideal</h1>
+    <p>Explora nuestros amigos peludos que buscan un hogar para siempre.</p>
+  </div>
+
+  <div class="filters-container">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar por nombre..." />
+    </div>
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="perro">Perros</button>
+      <button class="filter-btn" data-filter="gato">Gatos</button>
+    </div>
+  </div>
+
+  <div class="pet-grid" id="petGrid">
+    {pets.map((pet) => (
+      <div class="pet-wrapper" data-type={pet.type} data-name={pet.name.toLowerCase()}>
+        <PetCard pet={pet} />
+      </div>
+    ))}
+  </div>
+
+  <div id="noResults" class="no-results hidden">
+    <span class="icon">😕</span>
+    <h3>No encontramos coincidencias</h3>
+    <p>Intenta con otros términos de búsqueda.</p>
+  </div>
+</Layout>
+
+<script>
+  import { getPetsFromStorage } from '../utils/petStorage';
+  import type { Pet } from '../data/pets';
+
+  const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const petGrid = document.getElementById('petGrid');
+  const noResults = document.getElementById('noResults');
+
+  let currentFilter = 'all';
+  let allPetWrappers: NodeListOf<Element>;
+
+  // Load pets from localStorage and add to grid
+  function loadStoredPets() {
+    const storedPets = getPetsFromStorage();
+    
+    storedPets.forEach(pet => {
+      const petWrapper = createPetCard(pet);
+      petGrid?.appendChild(petWrapper);
+    });
+
+    // Update the pet wrappers list after adding stored pets
+    allPetWrappers = document.querySelectorAll('.pet-wrapper');
+  }
+
+  function createPetCard(pet: Pet): HTMLElement {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'pet-wrapper';
+    wrapper.dataset.type = pet.type;
+    wrapper.dataset.name = pet.name.toLowerCase();
+
+    const genderIcon = pet.gender === 'Masculino' ? '♂️' : '♀️';
+    
+    wrapper.innerHTML = `
+      <div class="pet-card">
+        <div class="image-container">
+          <img src="${pet.image}" alt="${pet.name}" loading="lazy" />
+          <span class="status-badge ${pet.status.toLowerCase()}">${pet.status}</span>
+        </div>
+        <div class="content">
+          <div class="header">
+            <h3>${pet.name}</h3>
+            <span class="breed">${pet.breed}</span>
+          </div>
+          <div class="details">
+            <span class="detail-item">
+              <span class="icon">🎂</span> ${pet.age}
+            </span>
+            <span class="detail-item">
+              <span class="icon">${genderIcon}</span> ${pet.gender}
+            </span>
+          </div>
+          <p class="description">${pet.description}</p>
+          <a href="/adopt" class="adopt-btn">Adoptar</a>
+        </div>
+      </div>
+    `;
+
+    return wrapper;
+  }
+
+  function filterPets() {
+    const searchTerm = searchInput.value.toLowerCase();
+    let visibleCount = 0;
+
+    allPetWrappers.forEach((wrapper) => {
+      const type = (wrapper as HTMLElement).dataset.type;
+      const name = (wrapper as HTMLElement).dataset.name;
+      
+      const matchesFilter = currentFilter === 'all' || type === currentFilter;
+      const matchesSearch = name?.includes(searchTerm);
+
+      if (matchesFilter && matchesSearch) {
+        (wrapper as HTMLElement).style.display = 'block';
+        visibleCount++;
+      } else {
+        (wrapper as HTMLElement).style.display = 'none';
+      }
+    });
+
+    if (visibleCount === 0) {
+      noResults?.classList.remove('hidden');
+    } else {
+      noResults?.classList.add('hidden');
+    }
+  }
+
+  // Initialize
+  allPetWrappers = document.querySelectorAll('.pet-wrapper');
+  loadStoredPets();
+
+  searchInput?.addEventListener('input', filterPets);
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Update active state
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Update filter
+      currentFilter = (btn as HTMLElement).dataset.filter || 'all';
+      filterPets();
+    });
+  });
+</script>
+
+<style>
+  .page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  h1 {
+    font-size: 3rem;
+    color: var(--color-primary-dark);
+    margin-bottom: 1rem;
+  }
+
+  .page-header p {
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+  }
+
+  .filters-container {
+    background: var(--glass-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 300px;
+    max-width: 65%;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+  }
+
+  input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 100px;
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+  }
+
+  .filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    padding: 0.8rem 1.5rem;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    transition: all 0.3s;
+  }
+
+  .filter-btn:hover {
+    background: #f8fafc;
+    color: var(--color-primary);
+  }
+
+  .filter-btn.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .pet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem;
+    color: var(--color-text-muted);
+  }
+
+  .no-results .icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .filters-container {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .filter-buttons {
+      justify-content: center;
+    }
+  }
+</style>
